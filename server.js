@@ -11,7 +11,8 @@ const rooms = new Map();
 let nextId = 1000;
 
 const server = http.createServer((req, res) => {
-  if (req.url === '/health') { res.writeHead(200, {'content-type':'text/plain'}); return res.end('BK STREET online'); }
+  if (req.url === '/health') { res.writeHead(200, {'content-type':'text/plain','access-control-allow-origin':'*'}); return res.end('BK STREET online'); }
+  if (req.url === '/status') { const players=[...rooms.values()].reduce((n,r)=>n+r.players.size,0); res.writeHead(200, {'content-type':'application/json; charset=utf-8','access-control-allow-origin':'*','cache-control':'no-store'}); return res.end(JSON.stringify({online:true,players,rooms:rooms.size,maxPlayersPerRoom:MAX_PLAYERS,uptime:process.uptime()})); }
   if (req.url === '/' || req.url.startsWith('/index.html')) {
     res.writeHead(200, {'content-type':'text/html; charset=utf-8', 'cache-control':'no-cache'});
     return fs.createReadStream(path.join(__dirname, 'index.html')).pipe(res);
